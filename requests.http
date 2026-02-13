@@ -1,0 +1,135 @@
+### Step 1: Authorized payment (card ends in 7 = odd = authorized)
+POST http://localhost:8090/payment
+Content-Type: application/json
+
+{
+  "card_number": "2222405343248877",
+  "expiry_month": 4,
+  "expiry_year": 2027,
+  "currency": "GBP",
+  "amount": 1050,
+  "cvv": "123"
+}
+
+### Step 1.5: Authorized payment (card ends in 7 = odd = authorized)
+POST http://localhost:8090/payment
+Content-Type: application/json
+
+{
+  "card_number": "2222405343240007",
+  "expiry_month": 4,
+  "expiry_year": 2027,
+  "currency": "GBP",
+  "amount": 1050,
+  "cvv": "123"
+}
+
+### Step 2: Retrieve payment by ID (replace the UUID below with the id from Step 1)
+GET http://localhost:8090/payment/2006741d-14a2-4009-a364-57989530f9f9
+
+### Step 3: Declined payment (card ends in 8 = even = declined)
+POST http://localhost:8090/payment
+Content-Type: application/json
+
+{
+  "card_number": "2222405343248878",
+  "expiry_month": 6,
+  "expiry_year": 2027,
+  "currency": "USD",
+  "amount": 500,
+  "cvv": "456"
+}
+
+### Step 4: Declined payment (card ends in 0 = bank 503 = treated as declined)
+POST http://localhost:8090/payment
+Content-Type: application/json
+
+{
+  "card_number": "2222405343248870",
+  "expiry_month": 6,
+  "expiry_year": 2027,
+  "currency": "EUR",
+  "amount": 200,
+  "cvv": "789"
+}
+
+### Step 5: Rejected - card number too short
+POST http://localhost:8090/payment
+Content-Type: application/json
+
+{
+  "card_number": "123",
+  "expiry_month": 4,
+  "expiry_year": 2027,
+  "currency": "GBP",
+  "amount": 100,
+  "cvv": "123"
+}
+
+### Step 6: Rejected - card number contains letters
+POST http://localhost:8090/payment
+Content-Type: application/json
+
+{
+  "card_number": "2222ABCD43248877",
+  "expiry_month": 4,
+  "expiry_year": 2027,
+  "currency": "GBP",
+  "amount": 100,
+  "cvv": "123"
+}
+
+### Step 7: Rejected - expired card
+POST http://localhost:8090/payment
+Content-Type: application/json
+
+{
+  "card_number": "2222405343248877",
+  "expiry_month": 1,
+  "expiry_year": 2020,
+  "currency": "GBP",
+  "amount": 100,
+  "cvv": "123"
+}
+
+### Step 8: Rejected - invalid currency
+POST http://localhost:8090/payment
+Content-Type: application/json
+
+{
+  "card_number": "2222405343248877",
+  "expiry_month": 4,
+  "expiry_year": 2027,
+  "currency": "JPY",
+  "amount": 100,
+  "cvv": "123"
+}
+
+### Step 9: Rejected - invalid CVV (too short)
+POST http://localhost:8090/payment
+Content-Type: application/json
+
+{
+  "card_number": "2222405343248877",
+  "expiry_month": 4,
+  "expiry_year": 2027,
+  "currency": "GBP",
+  "amount": 100,
+  "cvv": "12"
+}
+
+### Step 10: Rejected - zero amount
+POST http://localhost:8090/payment
+Content-Type: application/json
+
+{
+  "card_number": "2222405343248877",
+  "expiry_month": 4,
+  "expiry_year": 2027,
+  "currency": "GBP",
+  "amount": 0,
+  "cvv": "123"
+}
+
+### Step 11: Get non-existent payment (expect 404)
+GET http://localhost:8090/payment/00000000-0000-0000-0000-000000000000
